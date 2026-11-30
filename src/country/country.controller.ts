@@ -20,6 +20,7 @@ import {
 import { CreateCountryDto } from './dto/create-country.dto';
 import { UpdateStatusDto } from './dto/update-status.dto';
 import { CountryService } from './country.service';
+import { ParseObjectIdPipe } from '../common/pipes/parse-object-id.pipe';
 import {
   CreateCountryResponse,
   GetCountriesResponse,
@@ -109,7 +110,7 @@ export class CountryController {
   @ApiResponse({ status: HttpStatus.NOT_FOUND, type: NotFoundErrorResponse })
   @ApiResponse({ status: HttpStatus.INTERNAL_SERVER_ERROR, type: ServerErrorResponse })
   async updateStatus(
-    @Param('id') id: string,
+    @Param('id', ParseObjectIdPipe) id: string,
     @Body() dto: UpdateStatusDto,
   ): Promise<UpdateCountryStatusResponse> {
     try {
@@ -137,10 +138,11 @@ export class CountryController {
   @ApiParam({ name: 'code', description: 'Код валюты ISO' })
   @ApiBody({ type: UpdateStatusDto })
   @ApiResponse({ status: HttpStatus.OK, type: UpdateCurrencyStatusResponse })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, type: ValidationErrorResponse })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, type: NotFoundErrorResponse })
   @ApiResponse({ status: HttpStatus.INTERNAL_SERVER_ERROR, type: ServerErrorResponse })
   async updateCurrencyStatus(
-    @Param('countryId') countryId: string,
+    @Param('countryId', ParseObjectIdPipe) countryId: string,
     @Param('code') code: string,
     @Body() dto: UpdateStatusDto,
   ): Promise<UpdateCurrencyStatusResponse> {

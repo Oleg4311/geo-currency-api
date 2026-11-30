@@ -3,7 +3,11 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.test
-    volumes:
-      - .:/app
     environment:
-      - NODE_ENV=development
+      MONGO_URI: mongodb://mongo-test:27017/geo_currency_e2e
+    command: sh -c "npm test && npm run test:e2e"
+    depends_on:
+      - mongo-test
+
+  mongo-test:
+    image: mongo:6
