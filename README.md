@@ -2,7 +2,7 @@
 
 REST API для справочника стран и их валют (коды ISO 4217): создание страны с валютами, получение списка, включение и отключение страны или отдельной валюты.
 
-Небольшой учебно-демонстрационный backend, написан в мае 2025 года (по датам коммитов). Автор — Олег Белый ([Oleg4311](https://github.com/Oleg4311)), full-stack разработчик. Доработки ноября 2026 года (валидация, e2e-тесты, CI, Docker) сделаны с помощью Claude Code; состояние до них отмечено тегом `original`.
+Небольшой учебно-демонстрационный backend, написан в мае 2025 года (по датам коммитов). Автор — Олег Белый ([Oleg4311](https://github.com/Oleg4311)), full-stack разработчик. Доработки ноября 2026 года (валидация, e2e-тесты, CI, Docker) выполнены отдельно; состояние до них отмечено тегом `original`.
 
 ## Стек
 
@@ -81,4 +81,4 @@ CI (GitHub Actions) выполняет сборку, модульные и e2e-�
 
 ## English
 
-A small REST API for countries and their ISO 4217 currencies (NestJS + MongoDB), written in May 2025 as a demo backend. Run it with `docker compose up --build` and open `http://localhost:3000/api`. Tests: `npm test` (unit) and `npm run test:e2e` (needs MongoDB). No authentication, no ISO code verification, not production ready; `npm audit` reports issues in the 2025-era dependencies. Post-2025 polish was done with Claude Code; the original state is tagged `original`.
+A small REST API for countries and their ISO 4217 currencies (NestJS + MongoDB), written in May 2025 as a demo backend. Run it with `docker compose up --build` and open `http://localhost:3000/api`. Tests: `npm test` (unit) and `npm run test:e2e` (needs MongoDB). No authentication, no ISO code verification, not production ready; `npm audit` reports issues in the 2025-era dependencies. Post-2025 polish was done later; the original state is tagged `original`.
