@@ -12,7 +12,7 @@ export class Currency {
     name!: string;
 
   @ApiProperty({ example: true, description: 'Активна ли валюта для страны' })
-    @Prop({ required: true })
+    @Prop({ default: true })
     isActive!: boolean;
 }
 
