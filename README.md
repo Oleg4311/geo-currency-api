@@ -1,97 +1,84 @@
-# 🌍 Geo Currency API
+# Geo Currency API
 
-API для управления странами и их валютами (по ISO-4217) с возможностью изменения активности как стран, так и отдельных валют.
+REST API для справочника стран и их валют (коды ISO 4217): создание страны с валютами, получение списка, включение и отключение страны или отдельной валюты.
 
----
+Небольшой учебно-демонстрационный backend, написан в мае 2025 года (по датам коммитов). Автор — Олег Белый ([Oleg4311](https://github.com/Oleg4311)), full-stack разработчик. Доработки ноября 2026 года (валидация, e2e-тесты, CI, Docker) выполнены отдельно; состояние до них отмечено тегом `original`.
 
-## 🚀 Установка и запуск
+## Стек
 
-### 🔧 Установка зависимостей
+Node.js 20, TypeScript, NestJS 10, MongoDB 6 (Mongoose 7), Swagger, Jest, Docker Compose.
+
+## Запуск
+
+### Docker
 
 ```bash
-npm install
+docker compose up --build
 ```
 
-### ▶️ Запуск в режиме разработки
+API: <http://localhost:3000>, Swagger UI: <http://localhost:3000/api>. Порт хоста меняется переменной `APP_PORT`. MongoDB наружу не публикуется, `.env` для этого способа не нужен.
+
+### Локально
+
+Нужна запущенная MongoDB.
 
 ```bash
+cp .env.example .env
+npm ci
 npm run start:dev
 ```
 
-### 🐳 Запуск в Docker
+| Переменная  | Назначение                 |
+|-------------|----------------------------|
+| `MONGO_URI` | строка подключения MongoDB |
+| `PORT`      | порт API (по умолчанию 3000) |
+
+## API
+
+| Метод | Путь | Описание |
+|-------|------|----------|
+| POST  | `/countries` | создать страну с валютами |
+| GET   | `/countries` | список стран и валют |
+| PATCH | `/countries/{id}/status` | изменить активность страны |
+| PATCH | `/countries/{countryId}/currency/{code}/status` | изменить активность валюты |
+
+Пример тела `POST /countries`:
+
+```json
+{
+  "name": "France",
+  "isoCode": "FR",
+  "currencies": [{ "code": "EUR", "name": "Euro" }]
+}
+```
+
+Поле `isActive` необязательно (по умолчанию `true`). Неверное тело запроса или идентификатор дают `400`, отсутствующая страна или валюта — `404`.
+
+Описание OpenAPI: [swagger/swagger.json](swagger/swagger.json) ([открыть в Swagger Editor](https://editor.swagger.io/?url=https://raw.githubusercontent.com/Oleg4311/geo_currency_api/main/swagger/swagger.json)). Коллекция Postman: [postman/](postman/geo_currency_api.postman_collection.json).
+
+## Тесты
 
 ```bash
-docker-compose up --build
+npm test                # модульные, без внешних сервисов
+MONGO_URI=mongodb://127.0.0.1:27017/geo_currency_e2e npm run test:e2e
 ```
 
----
-
-### ⚙️ Переменные окружения (.env)
-
-Создайте файл `.env` на основе `.env.example`:
-
-```env
-PORT=3000
-MONGO_URI=mongodb://mongo:27017/geo_currency
-```
-
----
-
-## 📄 Swagger API Документация
-
-Интерактивная документация:
-
-🔗 [Открыть в Swagger Editor](https://editor.swagger.io/?url=https://raw.githubusercontent.com/Oleg4311/geo_currency_api/main/swagger/swagger.json)
-
-[![Swagger UI](https://img.shields.io/badge/Swagger%20Editor-Открыть-green?logo=swagger)](https://editor.swagger.io/?url=https://raw.githubusercontent.com/Oleg4311/geo_currency_api/main/swagger/swagger.json)
-
----
-
-## 📦 Возможности API
-
-| Метод | Путь                                                           | Описание                              |
-|-------|----------------------------------------------------------------|---------------------------------------|
-| POST  | `/countries`                                                   | Создать страну с валютами             |
-| GET   | `/countries`                                                   | Получить список стран и валют         |
-| PATCH | `/countries/{id}/status`                                       | Изменить активность страны            |
-| PATCH | `/countries/{countryId}/currency/{code}/status`                | Изменить активность валюты            |
-
----
-
-## 📁 Структура проекта
-
-- `src/country` – контроллеры, сервисы, схемы, DTO
-- `src/common` – общие типы ответов и ошибок
-- `swagger/` – описание OpenAPI 3.0
-- `test/` – unit-тесты
-- `Dockerfile`, `Dockerfile.test` – контейнеры для продакшена и тестирования
-
----
-
-## 🧪 Локальный запуск тестов
+E2E-тест удаляет базу после прогона, поэтому требует в `MONGO_URI` имя с `e2e`. Всё вместе в контейнерах:
 
 ```bash
-npm run test
+docker compose -f docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from backend-test
 ```
 
-## ✅ Запуск тестов в Docker
+CI (GitHub Actions) выполняет сборку, модульные и e2e-тесты с MongoDB 6.
 
-```bash
-docker run --rm -it geo-test sh -c "npm install ts-jest && npx jest"
-```
+## Ограничения
 
----
+- Нет авторизации и ограничения частоты запросов: не выставляйте сервис в интернет в таком виде.
+- Коды стран и валют не сверяются со справочниками ISO, уникальность `isoCode` не проверяется.
+- Нет удаления и редактирования записей, пагинации.
+- MongoDB в `docker-compose.yml` работает без пароля (доступна только внутри сети compose).
+- Версии зависимостей относятся к 2025 году, `npm audit` сообщает об уязвимостях; мажорные обновления не проводились.
 
-## 🗂️ Примеры коллекции Postman
+## English
 
-> Коллекция Postman с примерами запросов:  
-> [📥 Скачать](https://raw.githubusercontent.com/Oleg4311/geo_currency_api/main/postman/geo_currency_api.postman_collection.json)
-
----
-
-## 🧑‍💻 Автор
-
-**Олег Белый**  
-GitHub: [github.com/Oleg4311](https://github.com/Oleg4311)
-
----
+A small REST API for countries and their ISO 4217 currencies (NestJS + MongoDB), written in May 2025 as a demo backend. Run it with `docker compose up --build` and open `http://localhost:3000/api`. Tests: `npm test` (unit) and `npm run test:e2e` (needs MongoDB). No authentication, no ISO code verification, not production ready; `npm audit` reports issues in the 2025-era dependencies. Post-2025 polish was done later; the original state is tagged `original`.
